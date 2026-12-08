@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Match Up')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main class="container">
+    <h1>🧩 Match Up</h1>
+    <p class="muted">Choose the right meaning for every word, then press <strong>Check my answers</strong>.</p>
+    <p class="muted" th:if="${best != null}" th:text="'Your best: ' + ${best.points} + ' / ' + ${best.total}">Best</p>
+
+    <form method="post" th:action="@{/games/matching}" class="card">
+        <div class="match-row" th:each="w : ${words}">
+            <label class="match-word" th:for="'m' + ${w.id}" th:text="${w.term}">Word</label>
+            <select th:id="'m' + ${w.id}" th:name="'m' + ${w.id}" required>
+                <option value="" selected disabled>— choose a meaning —</option>
+                <option th:each="m : ${meanings}" th:value="${m.id}" th:text="${m.meaning}">Meaning</option>
+            </select>
+        </div>
+        <div class="actions center">
+            <button type="submit" class="btn primary">Check my answers</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

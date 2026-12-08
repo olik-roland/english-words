@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Word Scramble')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main class="container narrow">
+    <h1>🔀 Word Scramble</h1>
+    <div th:replace="~{fragments :: feedback(${feedback})}"></div>
+
+    <th:block th:if="${game.finished}">
+        <section th:replace="~{fragments :: finished(${game.score}, ${game.total}, @{/games/scramble/restart}, ${best})}"></section>
+    </th:block>
+
+    <th:block th:unless="${game.finished}">
+        <div th:replace="~{fragments :: round-progress(${game.roundNumber}, ${game.total}, ${game.score}, ${game.answered})}"></div>
+
+        <section class="card">
+            <p class="muted">Put the letters in the right order.</p>
+            <div class="tiles">
+                <span class="tile" th:each="l : ${game.letters}" th:text="${l}">A</span>
+            </div>
+            <p class="hint"><strong>Hint:</strong>
+                <span th:text="'(' + ${game.currentWord.partOfSpeech} + ') ' + ${game.currentWord.meaning}">meaning</span>
+            </p>
+
+            <form method="post" th:action="@{/games/scramble/answer}" class="answer-form">
+                <input type="text" name="answer" placeholder="Type the word" autocomplete="off"
+                       autofocus required maxlength="30" aria-label="Your answer">
+                <button type="submit" class="btn primary">Check</button>
+                <button type="submit" name="skip" value="true" class="btn" formnovalidate>Skip</button>
+            </form>
+        </section>
+    </th:block>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

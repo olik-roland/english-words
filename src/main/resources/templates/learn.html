@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Word List')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main class="container">
+    <h1>📖 The 10 words</h1>
+    <p class="muted">Read each word, its meaning and the example sentence. When you are ready, try the flashcards or a game.</p>
+
+    <div class="word-grid">
+        <article class="card word-card" th:each="w, stat : ${words}">
+            <div class="word-head">
+                <span class="word-number" th:text="${stat.count}">1</span>
+                <h2 th:text="${w.term}">Word</h2>
+                <span class="pos" th:text="${w.partOfSpeech}">noun</span>
+            </div>
+            <p class="meaning" th:text="${w.meaning}">Meaning</p>
+            <p class="example">“<span th:text="${w.example}">Example</span>”</p>
+        </article>
+    </div>
+
+    <div class="actions center">
+        <a class="btn primary" th:href="@{/learn/flashcards}">Practise with flashcards →</a>
+        <a class="btn" th:href="@{/}">Choose a game</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

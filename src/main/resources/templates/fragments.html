@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · WordWise'">WordWise</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:fragment="header" class="site-header">
+    <a class="brand" th:href="@{/}">📘 WordWise</a>
+    <nav>
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/learn}">Word List</a>
+        <a th:href="@{/learn/flashcards}">Flashcards</a>
+        <a th:href="@{/games/quiz}">Quiz</a>
+        <a th:href="@{/games/scramble}">Scramble</a>
+        <a th:href="@{/games/matching}">Match Up</a>
+        <a th:href="@{/games/hangman}">Hangman</a>
+        <a th:href="@{/games/fillblank}">Fill Blank</a>
+    </nav>
+</header>
+
+<footer th:fragment="footer" class="site-footer">
+    WordWise · 10 words, 5 games · Built with Spring Boot &amp; Thymeleaf
+</footer>
+
+<!-- Progress line shown at the top of every round-based game -->
+<div th:fragment="round-progress(round, total, score, answered)" class="round-progress">
+    <span th:text="'Question ' + ${round} + ' of ' + ${total}">Question 1 of 10</span>
+    <progress th:value="${answered}" th:max="${total}"></progress>
+    <span class="score-pill" th:text="'Score: ' + ${score}">Score: 0</span>
+</div>
+
+<!-- Result of the previous answer -->
+<div th:fragment="feedback(feedback)" th:if="${feedback != null}"
+     th:class="${feedback.correct} ? 'feedback good' : 'feedback bad'">
+    <strong th:text="${feedback.correct} ? '✔' : '✘'">✔</strong>
+    <span th:text="${feedback.message}">Message</span>
+</div>
+
+<!-- End-of-game summary -->
+<section th:fragment="finished(score, total, restartUrl, best)" class="card finished">
+    <h2>🎉 Game over!</h2>
+    <p class="big-score" th:text="${score} + ' / ' + ${total}">7 / 10</p>
+    <p th:if="${score == total}">Perfect score, excellent work!</p>
+    <p th:if="${score < total and score * 2 >= total}">Good job! Play again to master every word.</p>
+    <p th:if="${score * 2 < total}">Keep practising. Review the word list, then try again.</p>
+    <p class="muted" th:if="${best != null}" th:text="'Your best: ' + ${best.points} + ' / ' + ${best.total}">Your best</p>
+    <div class="actions">
+        <form method="post" th:action="${restartUrl}">
+            <button type="submit" class="btn primary">Play again</button>
+        </form>
+        <a class="btn" th:href="@{/learn}">Review words</a>
+        <a class="btn" th:href="@{/}">All games</a>
+    </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Home')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main class="container">
+    <section class="hero">
+        <h1>Learn English words by playing</h1>
+        <p>Start by reading the <strong th:text="${wordCount}">10</strong> words and their meanings,
+            then practise them with five games.</p>
+        <div class="actions">
+            <a class="btn primary" th:href="@{/learn}">📖 Study the words</a>
+            <a class="btn" th:href="@{/learn/flashcards}">🃏 Flashcards</a>
+        </div>
+    </section>
+
+    <h2>Games</h2>
+    <div class="game-grid">
+        <a class="card game-card" th:each="g, stat : ${games}" th:href="@{${g.url()}}">
+            <span class="game-icon" th:text="${g.icon}">❓</span>
+            <h3 th:text="${stat.count} + '. ' + ${g.name}">Game</h3>
+            <p th:text="${g.description}">Description</p>
+            <span class="badge" th:with="best=${progress.best[g.key]}"
+                  th:text="${best != null} ? 'Best: ' + ${best.points} + ' / ' + ${best.total} : 'Not played yet'">
+                Not played yet
+            </span>
+        </a>
+    </div>
+
+    <p class="muted center" th:text="'Games completed this session: ' + ${progress.gamesCompleted} + ' of 5'">
+        Games completed
+    </p>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

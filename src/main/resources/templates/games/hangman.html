@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Hangman')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main class="container narrow">
+    <h1>🔤 Hangman</h1>
+
+    <th:block th:if="${game.finished}">
+        <section th:replace="~{fragments :: finished(${game.wins}, ${game.total}, @{/games/hangman/restart}, ${best})}"></section>
+    </th:block>
+
+    <th:block th:unless="${game.finished}">
+        <div class="round-progress">
+            <span th:text="'Word ' + ${game.roundNumber} + ' of ' + ${game.total}">Word 1 of 10</span>
+            <progress th:value="${game.answered}" th:max="${game.total}"></progress>
+            <span class="score-pill" th:text="'Solved: ' + ${game.wins}">Solved: 0</span>
+        </div>
+
+        <section class="card">
+            <div class="hangman-layout">
+                <pre class="gallows" th:text="${game.drawing}"></pre>
+                <div>
+                    <p class="hint"><strong>Hint:</strong>
+                        <span th:text="'(' + ${game.currentWord.partOfSpeech} + ') ' + ${game.currentWord.meaning}">meaning</span>
+                    </p>
+                    <p class="lives" th:text="'Lives left: ' + ${game.livesLeft}">Lives left: 6</p>
+                </div>
+            </div>
+
+            <div class="tiles">
+                <span class="tile" th:each="l : ${game.maskedLetters}" th:text="${l}"
+                      th:classappend="${l == '_'} ? 'empty'">_</span>
+            </div>
+
+            <div th:if="${game.won}" class="feedback good">
+                ✔ Well done! You found "<strong th:text="${game.currentWord.term}">word</strong>".
+            </div>
+            <div th:if="${game.lost}" class="feedback bad">
+                ✘ Out of lives. The word was "<strong th:text="${game.currentWord.term}">word</strong>".
+            </div>
+
+            <!-- Every letter is a submit button; used letters are disabled -->
+            <form th:unless="${game.roundOver}" method="post" th:action="@{/games/hangman/guess}" class="keyboard">
+                <button type="submit" name="letter" th:each="k : ${game.keyboard}"
+                        th:value="${k.letter}" th:text="${k.letter}" th:disabled="${k.used}"
+                        th:classappend="${k.used} ? (${k.hit} ? 'key hit' : 'key miss') : 'key'">A</button>
+            </form>
+
+            <form th:if="${game.roundOver}" method="post" th:action="@{/games/hangman/next}" class="center">
+                <button type="submit" class="btn primary"
+                        th:text="${game.roundNumber == game.total} ? 'See results' : 'Next word →'">Next word</button>
+            </form>
+        </section>
+    </th:block>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

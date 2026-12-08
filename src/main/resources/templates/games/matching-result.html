@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Match Up · Results')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main class="container">
+    <h1>🧩 Match Up: results</h1>
+
+    <section class="card finished">
+        <p class="big-score" th:text="${result.score} + ' / ' + ${result.total}">8 / 10</p>
+        <p th:if="${result.score == result.total}">Perfect! You matched every word.</p>
+        <p th:unless="${result.score == result.total}">Look at the red rows to see the right meanings.</p>
+        <p class="muted" th:if="${best != null}" th:text="'Your best: ' + ${best.points} + ' / ' + ${best.total}">Best</p>
+    </section>
+
+    <div class="result-list">
+        <div th:each="r : ${result.rows}" th:class="${r.correct} ? 'result-row good' : 'result-row bad'">
+            <strong class="match-word" th:text="(${r.correct} ? '✔ ' : '✘ ') + ${r.word.term}">Word</strong>
+            <div>
+                <div th:if="${r.correct}" th:text="${r.word.meaning}">Meaning</div>
+                <th:block th:unless="${r.correct}">
+                    <div class="struck" th:text="${r.chosen != null} ? ${r.chosen.meaning} : '(no answer)'">Wrong</div>
+                    <div th:text="'Correct: ' + ${r.word.meaning}">Correct meaning</div>
+                </th:block>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions center">
+        <a class="btn primary" th:href="@{/games/matching}">Play again</a>
+        <a class="btn" th:href="@{/learn}">Review words</a>
+        <a class="btn" th:href="@{/}">All games</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
