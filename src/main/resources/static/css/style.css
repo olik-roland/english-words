@@ -199,3 +199,14 @@ details[open] summary { display: none; }
     .match-row, .result-row { grid-template-columns: 1fr; }
     .flash-word { font-size: 2rem; }
 }
+
+/* Add-a-word form */
+.word-form { display: flex; flex-direction: column; gap: 0.35rem; }
+.word-form label { font-weight: 600; margin-top: 0.6rem; }
+.word-form input, .word-form select, .word-form textarea {
+    width: 100%; padding: 0.6rem 0.8rem; font: inherit;
+    border: 2px solid var(--border); border-radius: 8px; background: #fff;
+}
+.word-form input:focus, .word-form select:focus, .word-form textarea:focus { outline: none; border-color: var(--primary); }
+.word-form textarea { resize: vertical; }
+.feedback ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }

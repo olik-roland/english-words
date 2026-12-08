@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Add a Word')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main class="container narrow">
+    <h1>➕ Add a word</h1>
+    <p class="muted">Your word becomes a new card in the word list and flashcards, and it shows up in every game.</p>
+
+    <div class="feedback bad" th:if="${problems != null}">
+        <strong>✘ Please fix these:</strong>
+        <ul>
+            <li th:each="p : ${problems}" th:text="${p}">Problem</li>
+        </ul>
+    </div>
+
+    <form class="card word-form" method="post" th:action="@{/learn/add}">
+        <label for="term">Word</label>
+        <input id="term" name="term" type="text" required maxlength="40" pattern="[A-Za-z]+"
+               title="One word, letters A to Z only" placeholder="e.g. Cheerful" th:value="${term}">
+
+        <label for="partOfSpeech">Part of speech</label>
+        <select id="partOfSpeech" name="partOfSpeech" required>
+            <option value="">Choose…</option>
+            <option th:each="pos : ${partsOfSpeech}" th:value="${pos}" th:text="${pos}"
+                    th:selected="${pos == partOfSpeech}">noun</option>
+        </select>
+
+        <label for="meaning">Meaning</label>
+        <textarea id="meaning" name="meaning" rows="2" required maxlength="300"
+                  placeholder="e.g. Happy and positive." th:text="${meaning}"></textarea>
+
+        <label for="example">Example sentence <span class="muted">(must contain the word)</span></label>
+        <textarea id="example" name="example" rows="2" required maxlength="300"
+                  placeholder="e.g. She gave us a cheerful smile." th:text="${example}"></textarea>
+
+        <div class="actions">
+            <button type="submit" class="btn primary">Add card</button>
+            <a class="btn" th:href="@{/learn}">Cancel</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -5,8 +5,16 @@
 <header th:replace="~{fragments :: header}"></header>
 
 <main class="container">
-    <h1>📖 The 10 words</h1>
+    <h1 th:text="'📖 The ' + ${#lists.size(words)} + ' words'">📖 The 10 words</h1>
     <p class="muted">Read each word, its meaning and the example sentence. When you are ready, try the flashcards or a game.</p>
+
+    <div class="feedback good" th:if="${added != null}">
+        <strong>✔</strong> <span th:text="'&quot;' + ${added} + '&quot; was added to your cards.'">Added</span>
+    </div>
+
+    <div class="actions">
+        <a class="btn primary" th:href="@{/learn/add}">➕ Add a word</a>
+    </div>
 
     <div class="word-grid">
         <article class="card word-card" th:each="w, stat : ${words}">
