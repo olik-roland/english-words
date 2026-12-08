@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Your results')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main class="container narrow">
+    <div th:replace="~{fragments :: path-steps('')}"></div>
+
+    <section class="card finished" th:with="total=${practice.total}">
+        <h1>🏆 You finished all five games!</h1>
+        <p class="big-score" th:text="${total.points} + ' / ' + ${total.total}">42 / 50</p>
+        <p th:if="${total.percent() == 100}">Perfect! You know all of these words.</p>
+        <p th:if="${total.percent() >= 70 and total.percent() < 100}">Great work! Play again to make them perfect.</p>
+        <p th:if="${total.percent() < 70}">Good start. Look at the words below, then play the games again.</p>
+    </section>
+
+    <section class="card">
+        <h2>Your scores</h2>
+        <div class="result-list">
+            <div th:each="s : ${practice.steps}"
+                 th:class="${s.score.points == s.score.total} ? 'result-row good' : 'result-row'">
+                <strong class="match-word" th:text="${s.number} + '. ' + ${s.game.icon} + ' ' + ${s.game.name}">Game</strong>
+                <div th:text="${s.score.points} + ' / ' + ${s.score.total} + ' (' + ${s.score.percent()} + '%)'">8 / 10</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Your words</h2>
+        <div class="result-list">
+            <div class="result-row" th:each="w : ${practice.words}">
+                <strong class="match-word" th:text="${w.term}">Word</strong>
+                <div>
+                    <div th:text="${w.meaning}">Meaning</div>
+                    <div class="hungarian" th:text="'🇭🇺 ' + ${w.hungarian}">Magyar</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="actions center">
+        <form method="post" th:action="@{/practice/again}">
+            <button type="submit" class="btn primary">🔁 Play all five again with these words</button>
+        </form>
+        <a class="btn" th:href="@{/practice}">🎯 Choose new words</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

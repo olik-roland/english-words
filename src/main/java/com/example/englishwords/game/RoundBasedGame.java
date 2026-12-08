@@ -2,18 +2,19 @@ package com.example.englishwords.game;
 
 import com.example.englishwords.model.Feedback;
 import com.example.englishwords.model.Word;
-import com.example.englishwords.service.WordService;
+import com.example.englishwords.service.PracticeSession;
 
 import java.util.List;
 
 /**
- * A game that asks one question per word, going through all the words in random order.
+ * A game that asks one question per word, going through the learner's chosen words in random order.
  * Subclasses decide what the question looks like and how an answer is checked.
  * Each subclass is session scoped, so every learner has their own game in progress.
  */
 public abstract class RoundBasedGame {
 
-    protected final WordService words;
+    protected final PracticeSession practice;
+    private int version;
 
     private List<Word> rounds = List.of();
     private int index;
@@ -21,8 +22,8 @@ public abstract class RoundBasedGame {
     private Feedback feedback;
     private boolean started;
 
-    protected RoundBasedGame(WordService words) {
-        this.words = words;
+    protected RoundBasedGame(PracticeSession practice) {
+        this.practice = practice;
     }
 
     /** Key used in URLs, template names and the progress table. */
@@ -37,7 +38,8 @@ public abstract class RoundBasedGame {
     }
 
     public void start() {
-        rounds = words.shuffled();
+        rounds = practice.shuffled();
+        version = practice.getVersion();
         index = 0;
         score = 0;
         feedback = null;
@@ -47,10 +49,16 @@ public abstract class RoundBasedGame {
         }
     }
 
+    /** Starts the game the first time, and again whenever the learner chose new words or restarted the path. */
     public void ensureStarted() {
-        if (!started) {
+        if (!started || version != practice.getVersion()) {
             start();
         }
+    }
+
+    /** True when the learner chose new words since this game started (an answer from an old page is ignored). */
+    private boolean isOutdated() {
+        return version != practice.getVersion();
     }
 
     /**
@@ -59,7 +67,7 @@ public abstract class RoundBasedGame {
      * @return true when this answer finished the game
      */
     public boolean answer(String answer) {
-        if (!started || isFinished()) {
+        if (!started || isFinished() || isOutdated()) {
             return false;
         }
         Word word = getCurrentWord();

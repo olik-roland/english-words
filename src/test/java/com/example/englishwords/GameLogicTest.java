@@ -6,7 +6,9 @@ import com.example.englishwords.game.MatchingGame;
 import com.example.englishwords.game.QuizGame;
 import com.example.englishwords.game.ScrambleGame;
 import com.example.englishwords.model.Word;
+import com.example.englishwords.service.PracticeSession;
 import com.example.englishwords.service.WordService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -22,6 +24,15 @@ class GameLogicTest {
     @Autowired
     WordService words;
 
+    /** The learner chose all ten starter words. */
+    PracticeSession practice;
+
+    @BeforeEach
+    void chooseWords() {
+        practice = new PracticeSession();
+        practice.start(words.all());
+    }
+
     @Test
     void thereAreTenWordsAndEveryExampleContainsItsWord() {
         assertThat(words.all()).hasSize(10);
@@ -32,7 +43,7 @@ class GameLogicTest {
 
     @Test
     void quizOffersFourDistinctOptionsIncludingTheAnswerAndScoresCorrectly() {
-        QuizGame quiz = new QuizGame(words);
+        QuizGame quiz = new QuizGame(practice);
         quiz.start();
         for (int i = 0; i < 10; i++) {
             Word current = quiz.getCurrentWord();
@@ -48,7 +59,7 @@ class GameLogicTest {
 
     @Test
     void scrambleAcceptsAnswersInAnyCaseAndNeverShowsTheWordUnscrambled() {
-        ScrambleGame game = new ScrambleGame(words);
+        ScrambleGame game = new ScrambleGame(practice);
         game.start();
         Word current = game.getCurrentWord();
         assertThat(String.join("", game.getLetters())).isNotEqualTo(current.getTerm().toUpperCase());
@@ -60,7 +71,7 @@ class GameLogicTest {
 
     @Test
     void fillBlankSkipCountsAsWrong() {
-        FillBlankGame game = new FillBlankGame(words);
+        FillBlankGame game = new FillBlankGame(practice);
         game.start();
         game.answer("");
         assertThat(game.getScore()).isZero();
@@ -69,7 +80,7 @@ class GameLogicTest {
 
     @Test
     void hangmanWinAndLoseRounds() {
-        HangmanGame game = new HangmanGame(words);
+        HangmanGame game = new HangmanGame(practice);
         game.start();
         String target = game.getCurrentWord().getTerm().toUpperCase();
         target.chars().forEach(c -> game.guess(String.valueOf((char) c)));
@@ -92,7 +103,7 @@ class GameLogicTest {
 
     @Test
     void matchingMarksEachPair() {
-        MatchingGame game = new MatchingGame(words);
+        MatchingGame game = new MatchingGame(practice);
         Map<String, String> choices = new HashMap<>();
         for (Word w : words.all()) {
             choices.put("m" + w.getId(), String.valueOf(w.getId()));
@@ -102,5 +113,50 @@ class GameLogicTest {
         MatchingGame.Result result = game.check(choices);
         assertThat(result.score()).isEqualTo(8);
         assertThat(result.total()).isEqualTo(10);
+    }
+
+    @Test
+    void practicePathUnlocksTheGamesOneByOne() {
+        assertThat(practice.isUnlocked(QuizGame.KEY)).isTrue();
+        assertThat(practice.isUnlocked(ScrambleGame.KEY)).isFalse();
+
+        practice.complete(ScrambleGame.KEY, 10, 10); // not its turn yet: ignored
+        assertThat(practice.getGamesDone()).isZero();
+
+        practice.complete(QuizGame.KEY, 7, 10);
+        assertThat(practice.isUnlocked(ScrambleGame.KEY)).isTrue();
+        assertThat(practice.getCurrentGame().key()).isEqualTo(ScrambleGame.KEY);
+
+        practice.complete(QuizGame.KEY, 10, 10); // playing an earlier game again does not change the path
+        assertThat(practice.getTotalPoints()).isEqualTo(7);
+
+        practice.complete(ScrambleGame.KEY, 5, 10);
+        practice.complete(MatchingGame.KEY, 10, 10);
+        practice.complete(HangmanGame.KEY, 3, 10);
+        practice.complete(FillBlankGame.KEY, 9, 10);
+        assertThat(practice.isFinished()).isTrue();
+        assertThat(practice.getCurrentGame()).isNull();
+        assertThat(practice.getTotal().points()).isEqualTo(34);
+        assertThat(practice.getTotal().total()).isEqualTo(50);
+
+        int version = practice.getVersion();
+        practice.restart();
+        assertThat(practice.getVersion()).isGreaterThan(version);
+        assertThat(practice.getGamesDone()).isZero();
+        assertThat(practice.getWords()).hasSize(10);
+    }
+
+    @Test
+    void gamesStartOverWhenNewWordsAreChosen() {
+        QuizGame quiz = new QuizGame(practice);
+        quiz.ensureStarted();
+        quiz.answer("0");
+        assertThat(quiz.getAnswered()).isEqualTo(1);
+
+        practice.start(words.all().subList(0, 5));
+        assertThat(quiz.answer("0")).as("an answer from the old game is ignored").isFalse();
+        quiz.ensureStarted();
+        assertThat(quiz.getAnswered()).isZero();
+        assertThat(quiz.getTotal()).isEqualTo(5);
     }
 }

@@ -10,13 +10,15 @@ Then open http://localhost:8080. Run the tests with `mvn test`.
 
 | URL | What it does |
 |---|---|
-| `/` | Home page with the five games and your best score in each |
+| `/` | Home page: the five games in order, which are done (with the score), which one is next and which are still locked |
 | `/learn` | All the words with part of speech, English and Hungarian meaning and an example sentence; delete one word, clear all words, or restore the starter words |
 | `/learn/add` | Type an English word and the AI (Google Gemini) fills in part of speech, English and Hungarian meaning and an example sentence. "Fill in myself" shows every field |
 | `/learn/flashcards` | One word at a time; the meaning opens with an HTML `<details>` element |
+| `/practice` | Choose exactly 10 words from the database (or 10 random ones). Then the five games are played in order with only those words |
+| `/practice/results` | After all five games: the score of each game, the total out of 50 and your 10 words. Play again or choose new words |
 | `/games/quiz` | 1. Meaning Quiz: choose the right meaning from four options |
 | `/games/scramble` | 2. Word Scramble: unscramble the letters, with the meaning as a hint |
-| `/games/matching` | 3. Match Up: match all ten words to their meanings with drop-downs |
+| `/games/matching` | 3. Match Up: match the ten chosen words to their meanings with drop-downs |
 | `/games/hangman` | 4. Hangman: guess the word letter by letter, six lives |
 | `/games/fillblank` | 5. Fill in the Blank: type the missing word in an example sentence |
 
@@ -26,6 +28,9 @@ Then open http://localhost:8080. Run the tests with `mvn test`.
 - `service/DefaultWords` holds the 10 starter words. They are put into the database the first time the app starts, and again by "Restore starter words".
 - `service/WordService` manages the word list (add, delete, clear, restore) and `service/WordRepository` saves it in PostgreSQL, so your words are still there after a restart.
 - `src/main/resources/db/migration` (Flyway) creates the `words` table; `db/migration/V2__Starter_words` adds the starter words once.
+- `service/PracticeSession` (session scoped) keeps the 10 chosen words and how far the learner is on the path.
+  A game only opens when every game before it is finished; trying to skip ahead redirects to the current game.
+  All games take their words from here, not from the whole word list.
 - Each player's game state lives in a `@SessionScope` bean (`QuizGame`, `ScrambleGame`, `FillBlankGame`, `HangmanGame`),
   so every browser has its own game. `service/Progress` keeps the best score per game.
 - `game/RoundBasedGame` is the shared base for the three one-question-per-word games

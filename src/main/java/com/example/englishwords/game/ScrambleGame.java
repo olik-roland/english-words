@@ -1,7 +1,7 @@
 package com.example.englishwords.game;
 
 import com.example.englishwords.model.Word;
-import com.example.englishwords.service.WordService;
+import com.example.englishwords.service.PracticeSession;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.SessionScope;
 
@@ -19,8 +19,8 @@ public class ScrambleGame extends RoundBasedGame {
 
     private List<String> letters = List.of();
 
-    public ScrambleGame(WordService words) {
-        super(words);
+    public ScrambleGame(PracticeSession practice) {
+        super(practice);
     }
 
     @Override

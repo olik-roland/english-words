@@ -1,7 +1,7 @@
 package com.example.englishwords.game;
 
 import com.example.englishwords.model.Word;
-import com.example.englishwords.service.WordService;
+import com.example.englishwords.service.PracticeSession;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.SessionScope;
 
@@ -14,8 +14,8 @@ public class FillBlankGame extends RoundBasedGame {
 
     public static final String KEY = "fillblank";
 
-    public FillBlankGame(WordService words) {
-        super(words);
+    public FillBlankGame(PracticeSession practice) {
+        super(practice);
     }
 
     @Override
@@ -38,8 +38,8 @@ public class FillBlankGame extends RoundBasedGame {
         return word == null ? "" : word.exampleWithBlank();
     }
 
-    /** All ten words, shown as a word bank under the sentence. */
+    /** The chosen words, in a fixed order, shown as a word bank under the sentence. */
     public List<Word> getWordBank() {
-        return words.all();
+        return practice.getWords();
     }
 }

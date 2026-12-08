@@ -5,6 +5,7 @@
 <header th:replace="~{fragments :: header}"></header>
 
 <main class="container">
+    <div th:replace="~{fragments :: path-steps('matching')}"></div>
     <h1>🧩 Match Up: results</h1>
 
     <section class="card finished">
@@ -29,10 +30,10 @@
     </div>
 
     <div class="actions center">
-        <a class="btn primary" th:href="@{/games/matching}">Play again</a>
+        <a class="btn" th:href="@{/games/matching}">Play again</a>
         <a class="btn" th:href="@{/learn}">Review words</a>
-        <a class="btn" th:href="@{/}">All games</a>
     </div>
+    <div th:replace="~{fragments :: next-game}"></div>
 </main>
 
 <footer th:replace="~{fragments :: footer}"></footer>

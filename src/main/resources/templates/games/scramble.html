@@ -5,6 +5,7 @@
 <header th:replace="~{fragments :: header}"></header>
 
 <main class="container narrow">
+    <div th:replace="~{fragments :: path-steps('scramble')}"></div>
     <h1>🔀 Word Scramble</h1>
     <div th:replace="~{fragments :: feedback(${feedback})}"></div>
 

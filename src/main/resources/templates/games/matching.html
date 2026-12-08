@@ -5,6 +5,7 @@
 <header th:replace="~{fragments :: header}"></header>
 
 <main class="container">
+    <div th:replace="~{fragments :: path-steps('matching')}"></div>
     <h1>🧩 Match Up</h1>
     <p class="muted">Choose the right meaning for every word, then press <strong>Check my answers</strong>.</p>
     <p class="muted" th:if="${best != null}" th:text="'Your best: ' + ${best.points} + ' / ' + ${best.total}">Best</p>

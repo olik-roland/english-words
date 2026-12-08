@@ -17,11 +17,7 @@
         <a th:href="@{/learn}">Word List</a>
         <a th:href="@{/learn/flashcards}">Flashcards</a>
         <a th:href="@{/learn/add}">Add Word</a>
-        <a th:href="@{/games/quiz}">Quiz</a>
-        <a th:href="@{/games/scramble}">Scramble</a>
-        <a th:href="@{/games/matching}">Match Up</a>
-        <a th:href="@{/games/hangman}">Hangman</a>
-        <a th:href="@{/games/fillblank}">Fill Blank</a>
+        <a th:href="@{/practice}">Practice</a>
     </nav>
 </header>
 
@@ -53,12 +49,38 @@
     <p class="muted" th:if="${best != null}" th:text="'Your best: ' + ${best.points} + ' / ' + ${best.total}">Your best</p>
     <div class="actions">
         <form method="post" th:action="${restartUrl}">
-            <button type="submit" class="btn primary">Play again</button>
+            <button type="submit" class="btn">Play again</button>
         </form>
         <a class="btn" th:href="@{/learn}">Review words</a>
-        <a class="btn" th:href="@{/}">All games</a>
     </div>
+    <div th:replace="~{fragments :: next-game}"></div>
 </section>
+
+<!-- The five games in order: done ones are ticked, the current one is highlighted, later ones are locked -->
+<div th:fragment="path-steps(currentKey)">
+    <nav class="path-steps" aria-label="Your practice path">
+        <th:block th:each="s : ${practice.steps}">
+            <a th:if="${s.status.name() != 'LOCKED'}" th:href="@{${s.game.url()}}"
+               th:class="'path-step ' + ${s.status.name().toLowerCase()} + (${s.game.key == currentKey} ? ' here' : '')">
+                <span class="path-num" th:text="${s.status.name() == 'DONE'} ? '✔' : ${s.number}">1</span>
+                <span th:text="${s.game.name}">Game</span>
+            </a>
+            <span th:if="${s.status.name() == 'LOCKED'}" class="path-step locked">
+                <span class="path-num">🔒</span>
+                <span th:text="${s.game.name}">Game</span>
+            </span>
+        </th:block>
+    </nav>
+    <div th:if="${message != null}" class="feedback info" th:text="${message}">Message</div>
+</div>
+
+<!-- After a game: go on to the next game on the path, or to the results when all five are done -->
+<div th:fragment="next-game" class="actions next-game">
+    <a th:if="${practice.finished}" class="btn primary" th:href="@{/practice/results}">🏆 See your results</a>
+    <a th:if="${practice.active and !practice.finished}" class="btn primary"
+       th:href="@{${practice.currentGame.url()}}"
+       th:text="'Next game: ' + ${practice.currentGame.icon} + ' ' + ${practice.currentGame.name} + ' →'">Next game</a>
+</div>
 
 </body>
 </html>

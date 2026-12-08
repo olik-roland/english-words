@@ -111,11 +111,8 @@ class AddWordTest {
 
         mvc.perform(post("/learn/clear")).andExpect(redirectedUrl("/learn"));
         mvc.perform(get("/learn")).andExpect(content().string(containsString("There are no words yet")));
-        for (String url : new String[]{"/learn/flashcards", "/games/quiz", "/games/scramble",
-                "/games/matching", "/games/hangman", "/games/fillblank"}) {
-            mvc.perform(get(url)).andExpect(status().isOk())
-                    .andExpect(content().string(containsString("No words yet")));
-        }
+        mvc.perform(get("/learn/flashcards")).andExpect(content().string(containsString("No words yet")));
+        mvc.perform(get("/practice")).andExpect(content().string(containsString("Not enough words yet")));
 
         mvc.perform(post("/learn/restore")).andExpect(redirectedUrl("/learn"));
         mvc.perform(get("/learn")).andExpect(content().string(containsString("The 10 words")));

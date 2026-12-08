@@ -1,7 +1,7 @@
 package com.example.englishwords.game;
 
 import com.example.englishwords.model.Word;
-import com.example.englishwords.service.WordService;
+import com.example.englishwords.service.PracticeSession;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.SessionScope;
 
@@ -20,8 +20,8 @@ public class QuizGame extends RoundBasedGame {
 
     private List<Word> options = List.of();
 
-    public QuizGame(WordService words) {
-        super(words);
+    public QuizGame(PracticeSession practice) {
+        super(practice);
     }
 
     @Override
@@ -36,7 +36,7 @@ public class QuizGame extends RoundBasedGame {
 
     @Override
     protected void prepareRound(Word word) {
-        List<Word> list = new ArrayList<>(words.distractors(word, OPTION_COUNT - 1));
+        List<Word> list = new ArrayList<>(practice.distractors(word, OPTION_COUNT - 1));
         list.add(word);
         Collections.shuffle(list, ThreadLocalRandom.current());
         options = list;

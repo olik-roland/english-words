@@ -5,6 +5,7 @@
 <header th:replace="~{fragments :: header}"></header>
 
 <main class="container narrow">
+    <div th:replace="~{fragments :: path-steps('fillblank')}"></div>
     <h1>✏️ Fill in the Blank</h1>
     <div th:replace="~{fragments :: feedback(${feedback})}"></div>
 

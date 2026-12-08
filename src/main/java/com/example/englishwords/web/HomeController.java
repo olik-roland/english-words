@@ -1,11 +1,5 @@
 package com.example.englishwords.web;
 
-import com.example.englishwords.game.FillBlankGame;
-import com.example.englishwords.game.HangmanGame;
-import com.example.englishwords.game.MatchingGame;
-import com.example.englishwords.game.QuizGame;
-import com.example.englishwords.game.ScrambleGame;
-import com.example.englishwords.model.GameInfo;
 import com.example.englishwords.model.Word;
 import com.example.englishwords.service.Progress;
 import com.example.englishwords.service.WordAiService;
@@ -24,19 +18,6 @@ import java.util.List;
 @Controller
 public class HomeController {
 
-    static final List<GameInfo> GAMES = List.of(
-            new GameInfo(QuizGame.KEY, "Meaning Quiz", "❓",
-                    "See a word and choose its correct meaning from four options."),
-            new GameInfo(ScrambleGame.KEY, "Word Scramble", "🔀",
-                    "The letters are mixed up. Use the meaning as a hint and type the word."),
-            new GameInfo(MatchingGame.KEY, "Match Up", "🧩",
-                    "Match every word with its meaning, then check your answers."),
-            new GameInfo(HangmanGame.KEY, "Hangman", "🔤",
-                    "Guess the hidden word letter by letter before you run out of lives."),
-            new GameInfo(FillBlankGame.KEY, "Fill in the Blank", "✏️",
-                    "Read an example sentence and type the missing word.")
-    );
-
     private final WordService words;
     private final Progress progress;
     private final WordAiService ai;
@@ -49,7 +30,6 @@ public class HomeController {
 
     @GetMapping("/")
     public String home(Model model) {
-        model.addAttribute("games", GAMES);
         model.addAttribute("progress", progress);
         model.addAttribute("wordCount", words.count());
         return "index";

@@ -1,7 +1,7 @@
 package com.example.englishwords.game;
 
 import com.example.englishwords.model.Word;
-import com.example.englishwords.service.WordService;
+import com.example.englishwords.service.PracticeSession;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.SessionScope;
 
@@ -81,7 +81,8 @@ public class HangmanGame {
     public record Key(String letter, boolean used, boolean hit) {
     }
 
-    private final WordService words;
+    private final PracticeSession practice;
+    private int version;
 
     private List<Word> queue = List.of();
     private int index;
@@ -89,26 +90,33 @@ public class HangmanGame {
     private final Set<Character> guessed = new LinkedHashSet<>();
     private boolean started;
 
-    public HangmanGame(WordService words) {
-        this.words = words;
+    public HangmanGame(PracticeSession practice) {
+        this.practice = practice;
     }
 
     public void start() {
-        queue = words.shuffled();
+        queue = practice.shuffled();
+        version = practice.getVersion();
         index = 0;
         wins = 0;
         guessed.clear();
         started = true;
     }
 
+    /** Starts the game the first time, and again whenever the learner chose new words or restarted the path. */
     public void ensureStarted() {
-        if (!started) {
+        if (!started || version != practice.getVersion()) {
             start();
         }
     }
 
+    /** True when the learner chose new words since this game started (an answer from an old page is ignored). */
+    private boolean isOutdated() {
+        return version != practice.getVersion();
+    }
+
     public void guess(String input) {
-        if (!started || isFinished() || isRoundOver() || input == null || input.isBlank()) {
+        if (!started || isOutdated() || isFinished() || isRoundOver() || input == null || input.isBlank()) {
             return;
         }
         char letter = Character.toUpperCase(input.trim().charAt(0));
@@ -127,7 +135,7 @@ public class HangmanGame {
      * @return true when that was the last word
      */
     public boolean nextWord() {
-        if (!started || isFinished() || !isRoundOver()) {
+        if (!started || isOutdated() || isFinished() || !isRoundOver()) {
             return false;
         }
         index++;
