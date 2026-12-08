@@ -12,6 +12,7 @@ import com.example.englishwords.service.WordService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -68,25 +69,51 @@ public class HomeController {
     public String addWord(@RequestParam(defaultValue = "") String term,
                           @RequestParam(defaultValue = "") String partOfSpeech,
                           @RequestParam(defaultValue = "") String meaning,
+                          @RequestParam(defaultValue = "") String hungarian,
                           @RequestParam(defaultValue = "") String example,
                           Model model, RedirectAttributes redirect) {
-        List<String> problems = words.validate(term, partOfSpeech, meaning, example);
+        List<String> problems = words.validate(term, partOfSpeech, meaning, hungarian, example);
         if (!problems.isEmpty()) {
             model.addAttribute("partsOfSpeech", WordService.PARTS_OF_SPEECH);
             model.addAttribute("problems", problems);
             model.addAttribute("term", term);
             model.addAttribute("partOfSpeech", partOfSpeech);
             model.addAttribute("meaning", meaning);
+            model.addAttribute("hungarian", hungarian);
             model.addAttribute("example", example);
             return "add-word";
         }
-        Word added = words.add(term, partOfSpeech, meaning, example);
-        redirect.addFlashAttribute("added", added.term());
+        Word added = words.add(term, partOfSpeech, meaning, hungarian, example);
+        redirect.addFlashAttribute("message", "\"" + added.getTerm() + "\" was added to your cards.");
+        return "redirect:/learn";
+    }
+
+    @PostMapping("/learn/delete/{id}")
+    public String deleteWord(@PathVariable int id, RedirectAttributes redirect) {
+        words.delete(id).ifPresent(w ->
+                redirect.addFlashAttribute("message", "\"" + w.getTerm() + "\" was deleted."));
+        return "redirect:/learn";
+    }
+
+    @PostMapping("/learn/clear")
+    public String clearWords(RedirectAttributes redirect) {
+        words.clear();
+        redirect.addFlashAttribute("message", "All words were deleted.");
+        return "redirect:/learn";
+    }
+
+    @PostMapping("/learn/restore")
+    public String restoreWords(RedirectAttributes redirect) {
+        words.restoreDefaults();
+        redirect.addFlashAttribute("message", "The starter words are back.");
         return "redirect:/learn";
     }
 
     @GetMapping("/learn/flashcards")
     public String flashcards(@RequestParam(defaultValue = "0") int card, Model model) {
+        if (words.isEmpty()) {
+            return "no-words";
+        }
         int position = Math.floorMod(card, words.count());
         model.addAttribute("word", words.atPosition(position));
         model.addAttribute("position", position);

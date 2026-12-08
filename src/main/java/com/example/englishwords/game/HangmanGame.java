@@ -136,7 +136,7 @@ public class HangmanGame {
     }
 
     private String target() {
-        return queue.get(index).term().toUpperCase();
+        return queue.get(index).getTerm().toUpperCase();
     }
 
     public Word getCurrentWord() {

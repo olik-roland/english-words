@@ -22,7 +22,7 @@ class GameLogicTest {
     void thereAreTenWordsAndEveryExampleContainsItsWord() {
         assertThat(words.all()).hasSize(10);
         for (Word w : words.all()) {
-            assertThat(w.exampleWithBlank()).as(w.term()).contains("_____").doesNotContainIgnoringCase(w.term());
+            assertThat(w.exampleWithBlank()).as(w.getTerm()).contains("_____").doesNotContainIgnoringCase(w.getTerm());
         }
     }
 
@@ -33,7 +33,7 @@ class GameLogicTest {
         for (int i = 0; i < 10; i++) {
             Word current = quiz.getCurrentWord();
             assertThat(quiz.getOptions()).hasSize(4).doesNotHaveDuplicates().contains(current);
-            String answer = i % 2 == 0 ? String.valueOf(current.id()) : "wrong";
+            String answer = i % 2 == 0 ? String.valueOf(current.getId()) : "wrong";
             boolean finished = quiz.answer(answer);
             assertThat(finished).isEqualTo(i == 9);
         }
@@ -47,8 +47,8 @@ class GameLogicTest {
         ScrambleGame game = new ScrambleGame(words);
         game.start();
         Word current = game.getCurrentWord();
-        assertThat(String.join("", game.getLetters())).isNotEqualTo(current.term().toUpperCase());
-        game.answer("  " + current.term().toLowerCase() + " ");
+        assertThat(String.join("", game.getLetters())).isNotEqualTo(current.getTerm().toUpperCase());
+        game.answer("  " + current.getTerm().toLowerCase() + " ");
         assertThat(game.getScore()).isEqualTo(1);
         assertThat(game.takeFeedback().correct()).isTrue();
         assertThat(game.takeFeedback()).isNull();
@@ -67,7 +67,7 @@ class GameLogicTest {
     void hangmanWinAndLoseRounds() {
         HangmanGame game = new HangmanGame(words);
         game.start();
-        String target = game.getCurrentWord().term().toUpperCase();
+        String target = game.getCurrentWord().getTerm().toUpperCase();
         target.chars().forEach(c -> game.guess(String.valueOf((char) c)));
         assertThat(game.isWon()).isTrue();
         assertThat(game.getWins()).isEqualTo(1);
@@ -75,7 +75,7 @@ class GameLogicTest {
         assertThat(game.getWins()).isEqualTo(1);
 
         assertThat(game.nextWord()).isFalse();
-        String next = game.getCurrentWord().term().toUpperCase();
+        String next = game.getCurrentWord().getTerm().toUpperCase();
         // guess letters that are not in the word until all six lives are gone
         for (char c = 'A'; c <= 'Z' && !game.isLost(); c++) {
             if (next.indexOf(c) < 0) {
@@ -91,7 +91,7 @@ class GameLogicTest {
         MatchingGame game = new MatchingGame(words);
         Map<String, String> choices = new HashMap<>();
         for (Word w : words.all()) {
-            choices.put("m" + w.id(), String.valueOf(w.id()));
+            choices.put("m" + w.getId(), String.valueOf(w.getId()));
         }
         choices.put("m1", "2");
         choices.remove("m3");

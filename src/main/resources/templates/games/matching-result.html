@@ -23,6 +23,7 @@
                     <div class="struck" th:text="${r.chosen != null} ? ${r.chosen.meaning} : '(no answer)'">Wrong</div>
                     <div th:text="'Correct: ' + ${r.word.meaning}">Correct meaning</div>
                 </th:block>
+                <div class="hungarian" th:text="'🇭🇺 ' + ${r.word.hungarian}">Magyar</div>
             </div>
         </div>
     </div>

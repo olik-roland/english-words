@@ -12,7 +12,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Holds the vocabulary list and hands out shuffled copies of it to the games.
- * Learners can add their own words; they are kept in memory until the app restarts.
+ * Learners can add and delete words; changes are kept in memory until the app restarts.
+ * The starter words live in {@link DefaultWords}.
  */
 @Service
 public class WordService {
@@ -20,41 +21,25 @@ public class WordService {
     public static final List<String> PARTS_OF_SPEECH = List.of(
             "noun", "verb", "adjective", "adverb", "preposition", "conjunction", "pronoun", "interjection");
 
-    private final List<Word> words = new CopyOnWriteArrayList<>(List.of(
-            new Word(1, "Achieve", "verb",
-                    "To succeed in reaching a goal or result through effort.",
-                    "She studied every day to achieve her dream of becoming a doctor."),
-            new Word(2, "Borrow", "verb",
-                    "To take something from someone with the promise to give it back.",
-                    "Can I borrow your pen for a moment?"),
-            new Word(3, "Brave", "adjective",
-                    "Ready to face danger or pain without showing fear.",
-                    "The brave firefighter ran into the burning house to save the cat."),
-            new Word(4, "Curious", "adjective",
-                    "Eager to know or learn something new.",
-                    "The curious child asked many questions about the stars."),
-            new Word(5, "Delighted", "adjective",
-                    "Feeling or showing great pleasure.",
-                    "Grandma was delighted to receive flowers on her birthday."),
-            new Word(6, "Enormous", "adjective",
-                    "Very large in size, amount or degree.",
-                    "An enormous whale swam right past our small boat."),
-            new Word(7, "Fragile", "adjective",
-                    "Easily broken or damaged.",
-                    "Be careful with that glass vase, it is very fragile."),
-            new Word(8, "Generous", "adjective",
-                    "Happy to give more money, time or help than is expected.",
-                    "Our generous neighbour shared her homemade cake with everyone."),
-            new Word(9, "Journey", "noun",
-                    "An act of travelling from one place to another.",
-                    "The train journey from London to Paris takes about two hours."),
-            new Word(10, "Knowledge", "noun",
-                    "Facts, information and skills gained through learning or experience.",
-                    "Reading books is a great way to gain knowledge.")
-    ));
+    private final List<Word> words = new CopyOnWriteArrayList<>(DefaultWords.create());
+
+    /** Ids are never reused, so an old form or game can't point at a different word after a delete. */
+    private int nextId = words.stream().mapToInt(Word::getId).max().orElse(0) + 1;
 
     public List<Word> all() {
         return List.copyOf(words);
+    }
+
+    public int count() {
+        return words.size();
+    }
+
+    public boolean isEmpty() {
+        return words.isEmpty();
+    }
+
+    public Optional<Word> findById(int id) {
+        return words.stream().filter(w -> w.getId() == id).findFirst();
     }
 
     /**
@@ -62,7 +47,7 @@ public class WordService {
      *
      * @return the problems found, empty when the word can be added
      */
-    public List<String> validate(String term, String partOfSpeech, String meaning, String example) {
+    public List<String> validate(String term, String partOfSpeech, String meaning, String hungarian, String example) {
         List<String> problems = new ArrayList<>();
         String t = clean(term);
         if (t.isEmpty()) {
@@ -76,12 +61,15 @@ public class WordService {
             problems.add("Please choose a part of speech.");
         }
         if (clean(meaning).isEmpty()) {
-            problems.add("Please enter the meaning.");
+            problems.add("Please enter the English meaning.");
+        }
+        if (clean(hungarian).isEmpty()) {
+            problems.add("Please enter the Hungarian meaning.");
         }
         String e = clean(example);
         if (e.isEmpty()) {
             problems.add("Please enter an example sentence.");
-        } else if (!t.isEmpty() && !new Word(0, t, "", "", e).exampleWithBlank().contains("_____")) {
+        } else if (!t.isEmpty() && !new Word(0, t, "", "", "", e).exampleWithBlank().contains("_____")) {
             problems.add("The example sentence must contain the word \"" + t + "\" (Fill in the Blank needs this).");
         }
         return problems;
@@ -92,29 +80,43 @@ public class WordService {
      *
      * @throws IllegalArgumentException when the word is not valid
      */
-    public synchronized Word add(String term, String partOfSpeech, String meaning, String example) {
-        List<String> problems = validate(term, partOfSpeech, meaning, example);
+    public synchronized Word add(String term, String partOfSpeech, String meaning, String hungarian, String example) {
+        List<String> problems = validate(term, partOfSpeech, meaning, hungarian, example);
         if (!problems.isEmpty()) {
             throw new IllegalArgumentException(String.join(" ", problems));
         }
         String t = clean(term);
-        int id = words.stream().mapToInt(Word::id).max().orElse(0) + 1;
-        Word word = new Word(id, Character.toUpperCase(t.charAt(0)) + t.substring(1),
-                clean(partOfSpeech), clean(meaning), clean(example));
+        Word word = new Word(nextId++, Character.toUpperCase(t.charAt(0)) + t.substring(1),
+                clean(partOfSpeech), clean(meaning), clean(hungarian), clean(example));
         words.add(word);
         return word;
     }
 
+    /**
+     * Deletes one word.
+     *
+     * @return the deleted word, or empty when there was no word with that id
+     */
+    public synchronized Optional<Word> delete(int id) {
+        Optional<Word> word = findById(id);
+        word.ifPresent(words::remove);
+        return word;
+    }
+
+    /** Deletes every word. */
+    public synchronized void clear() {
+        words.clear();
+    }
+
+    /** Throws away all changes and goes back to the starter words. */
+    public synchronized void restoreDefaults() {
+        words.clear();
+        words.addAll(DefaultWords.create());
+        nextId = Math.max(nextId, words.stream().mapToInt(Word::getId).max().orElse(0) + 1);
+    }
+
     private static String clean(String value) {
         return value == null ? "" : value.trim();
-    }
-
-    public int count() {
-        return words.size();
-    }
-
-    public Optional<Word> findById(int id) {
-        return words.stream().filter(w -> w.id() == id).findFirst();
     }
 
     /** The word at a position in the list; positions wrap around so paging never runs off the end. */
@@ -133,7 +135,7 @@ public class WordService {
     /** Up to {@code count} random words that are not {@code exclude}, used as wrong answer options. */
     public List<Word> distractors(Word exclude, int count) {
         return shuffled().stream()
-                .filter(w -> w.id() != exclude.id())
+                .filter(w -> w.getId() != exclude.getId())
                 .limit(count)
                 .toList();
     }

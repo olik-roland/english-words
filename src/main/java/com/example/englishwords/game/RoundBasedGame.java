@@ -42,7 +42,9 @@ public abstract class RoundBasedGame {
         score = 0;
         feedback = null;
         started = true;
-        prepareRound(rounds.get(0));
+        if (!rounds.isEmpty()) {
+            prepareRound(rounds.get(0));
+        }
     }
 
     public void ensureStarted() {
@@ -64,9 +66,11 @@ public abstract class RoundBasedGame {
         boolean correct = isCorrect(word, answer);
         if (correct) {
             score++;
-            feedback = Feedback.right("Correct! \"" + word.term() + "\" means: " + word.meaning());
+            feedback = Feedback.right("Correct! \"" + word.getTerm() + "\" means: " + word.getMeaning()
+                    + " (magyarul: " + word.getHungarian() + ")");
         } else {
-            feedback = Feedback.wrong("Not quite. The answer was \"" + word.term() + "\": " + word.meaning());
+            feedback = Feedback.wrong("Not quite. The answer was \"" + word.getTerm() + "\": " + word.getMeaning()
+                    + " (magyarul: " + word.getHungarian() + ")");
         }
         index++;
         if (!isFinished()) {

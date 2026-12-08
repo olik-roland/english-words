@@ -16,6 +16,7 @@
         <details>
             <summary class="btn primary">Reveal meaning</summary>
             <p class="meaning" th:text="${word.meaning}">Meaning</p>
+            <p class="hungarian" th:text="'🇭🇺 ' + ${word.hungarian}">Magyar jelentés</p>
             <p class="example">“<span th:text="${word.example}">Example</span>”</p>
         </details>
     </article>

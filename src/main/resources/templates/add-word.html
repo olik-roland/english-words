@@ -27,9 +27,13 @@
                     th:selected="${pos == partOfSpeech}">noun</option>
         </select>
 
-        <label for="meaning">Meaning</label>
+        <label for="meaning">Meaning in English</label>
         <textarea id="meaning" name="meaning" rows="2" required maxlength="300"
                   placeholder="e.g. Happy and positive." th:text="${meaning}"></textarea>
+
+        <label for="hungarian">Meaning in Hungarian <span class="muted">(magyar jelentés)</span></label>
+        <input id="hungarian" name="hungarian" type="text" required maxlength="150"
+               placeholder="pl. vidám, jókedvű" th:value="${hungarian}">
 
         <label for="example">Example sentence <span class="muted">(must contain the word)</span></label>
         <textarea id="example" name="example" rows="2" required maxlength="300"
@@ -37,6 +41,7 @@
 
         <div class="actions">
             <button type="submit" class="btn primary">Add card</button>
+            <a class="btn" th:href="@{/learn/add}">Clear form</a>
             <a class="btn" th:href="@{/learn}">Cancel</a>
         </div>
     </form>

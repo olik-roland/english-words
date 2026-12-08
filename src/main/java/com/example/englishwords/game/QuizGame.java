@@ -45,7 +45,7 @@ public class QuizGame extends RoundBasedGame {
     /** The answer is the id of the word whose meaning was picked. */
     @Override
     protected boolean isCorrect(Word word, String answer) {
-        return String.valueOf(word.id()).equals(answer);
+        return String.valueOf(word.getId()).equals(answer);
     }
 
     public List<Word> getOptions() {

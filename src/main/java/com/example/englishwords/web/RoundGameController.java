@@ -2,6 +2,7 @@ package com.example.englishwords.web;
 
 import com.example.englishwords.game.RoundBasedGame;
 import com.example.englishwords.service.Progress;
+import com.example.englishwords.service.WordService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -25,8 +26,10 @@ public class RoundGameController {
     /** Session-scoped games keyed by bean name ("quiz", "scramble", "fillblank"). */
     private final Map<String, RoundBasedGame> games;
     private final Progress progress;
+    private final WordService words;
 
-    public RoundGameController(Map<String, RoundBasedGame> games, Progress progress) {
+    public RoundGameController(Map<String, RoundBasedGame> games, Progress progress, WordService words) {
+        this.words = words;
         this.games = games;
         this.progress = progress;
     }
@@ -34,6 +37,9 @@ public class RoundGameController {
     @GetMapping
     public String show(@PathVariable String key, Model model) {
         RoundBasedGame game = game(key);
+        if (words.isEmpty()) {
+            return "no-words";
+        }
         game.ensureStarted();
         model.addAttribute("game", game);
         model.addAttribute("feedback", game.takeFeedback());

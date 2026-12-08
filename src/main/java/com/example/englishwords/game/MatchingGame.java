@@ -47,10 +47,10 @@ public class MatchingGame {
      */
     public Result check(Map<String, String> choices) {
         List<Row> rows = words.all().stream().map(word -> {
-            Word chosen = parseId(choices.get("m" + word.id()))
+            Word chosen = parseId(choices.get("m" + word.getId()))
                     .flatMap(words::findById)
                     .orElse(null);
-            return new Row(word, chosen, chosen != null && chosen.id() == word.id());
+            return new Row(word, chosen, chosen != null && chosen.getId() == word.getId());
         }).toList();
         int score = (int) rows.stream().filter(Row::correct).count();
         return new Result(rows, score, rows.size());

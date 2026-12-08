@@ -35,7 +35,7 @@ public class ScrambleGame extends RoundBasedGame {
 
     @Override
     protected void prepareRound(Word word) {
-        letters = scramble(word.term());
+        letters = scramble(word.getTerm());
     }
 
     @Override
