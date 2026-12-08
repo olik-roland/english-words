@@ -48,15 +48,8 @@ public class WordService {
      * @return the problems found, empty when the word can be added
      */
     public List<String> validate(String term, String partOfSpeech, String meaning, String hungarian, String example) {
-        List<String> problems = new ArrayList<>();
+        List<String> problems = validateTerm(term);
         String t = clean(term);
-        if (t.isEmpty()) {
-            problems.add("Please enter the word.");
-        } else if (!t.matches("[A-Za-z]+")) {
-            problems.add("The word must be one word made only of the letters A to Z (Hangman needs this).");
-        } else if (words.stream().anyMatch(w -> w.matches(t))) {
-            problems.add("\"" + t + "\" is already in the word list.");
-        }
         if (!PARTS_OF_SPEECH.contains(clean(partOfSpeech))) {
             problems.add("Please choose a part of speech.");
         }
@@ -71,6 +64,20 @@ public class WordService {
             problems.add("Please enter an example sentence.");
         } else if (!t.isEmpty() && !new Word(0, t, "", "", "", e).exampleWithBlank().contains("_____")) {
             problems.add("The example sentence must contain the word \"" + t + "\" (Fill in the Blank needs this).");
+        }
+        return problems;
+    }
+
+    /** Checks only the English word itself (before asking the AI about it). */
+    public List<String> validateTerm(String term) {
+        List<String> problems = new ArrayList<>();
+        String t = clean(term);
+        if (t.isEmpty()) {
+            problems.add("Please enter the word.");
+        } else if (!t.matches("[A-Za-z]+")) {
+            problems.add("The word must be one word made only of the letters A to Z (Hangman needs this).");
+        } else if (words.stream().anyMatch(w -> w.matches(t))) {
+            problems.add("\"" + t + "\" is already in the word list.");
         }
         return problems;
     }

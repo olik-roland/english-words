@@ -8,6 +8,7 @@ import com.example.englishwords.game.ScrambleGame;
 import com.example.englishwords.model.GameInfo;
 import com.example.englishwords.model.Word;
 import com.example.englishwords.service.Progress;
+import com.example.englishwords.service.WordAiService;
 import com.example.englishwords.service.WordService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -38,10 +39,12 @@ public class HomeController {
 
     private final WordService words;
     private final Progress progress;
+    private final WordAiService ai;
 
-    public HomeController(WordService words, Progress progress) {
+    public HomeController(WordService words, Progress progress, WordAiService ai) {
         this.words = words;
         this.progress = progress;
+        this.ai = ai;
     }
 
     @GetMapping("/")
@@ -58,13 +61,52 @@ public class HomeController {
         return "learn";
     }
 
+    /**
+     * The add page. Normally only the English word is asked for and the AI fills in the rest;
+     * with {@code manual=true} (or when the AI is not set up) every field is shown.
+     */
     @GetMapping("/learn/add")
-    public String addWordForm(Model model) {
-        model.addAttribute("partsOfSpeech", WordService.PARTS_OF_SPEECH);
-        return "add-word";
+    public String addWordForm(@RequestParam(defaultValue = "false") boolean manual, Model model) {
+        return showAddForm(model, manual || !ai.isConfigured(), null,
+                ai.isConfigured() ? null : "The AI is not set up yet, so please fill in every field yourself.",
+                "", "", "", "", "");
     }
 
-    /** Adds a word, or shows the form again with the problems and what the learner typed. */
+    /** Asks the AI about the word and saves the card; if anything goes wrong, shows the full form to finish by hand. */
+    @PostMapping("/learn/add/ai")
+    public String addWordWithAi(@RequestParam(defaultValue = "") String term, Model model,
+                                RedirectAttributes redirect) {
+        String t = term.trim();
+        List<String> termProblems = words.validateTerm(t);
+        if (!termProblems.isEmpty()) {
+            return showAddForm(model, false, termProblems, null, t, "", "", "", "");
+        }
+        WordAiService.Suggestion s;
+        try {
+            s = ai.suggest(t);
+        } catch (WordAiService.AiException e) {
+            return showAddForm(model, true, null, e.getMessage(), t, "", "", "", "");
+        }
+        if (!s.isEnglishWord()) {
+            String hint = s.term() != null && !s.term().isBlank() && !s.term().equalsIgnoreCase(t)
+                    ? " Did you mean \"" + s.term() + "\"?" : "";
+            return showAddForm(model, false,
+                    List.of("\"" + t + "\" does not look like an English word. Check the spelling." + hint),
+                    null, t, "", "", "", "");
+        }
+        List<String> problems = words.validate(t, s.partOfSpeech(), s.meaning(), s.hungarian(), s.example());
+        if (!problems.isEmpty()) {
+            return showAddForm(model, true, problems,
+                    "The AI filled in the card, but something needs fixing. Correct it and press Add card.",
+                    t, s.partOfSpeech(), s.meaning(), s.hungarian(), s.example());
+        }
+        Word added = words.add(t, s.partOfSpeech(), s.meaning(), s.hungarian(), s.example());
+        redirect.addFlashAttribute("message", "✨ \"" + added.getTerm() + "\" was added with AI: "
+                + added.getMeaning() + " (" + added.getHungarian() + ")");
+        return "redirect:/learn";
+    }
+
+    /** Adds a word typed in by hand, or shows the form again with the problems and what the learner typed. */
     @PostMapping("/learn/add")
     public String addWord(@RequestParam(defaultValue = "") String term,
                           @RequestParam(defaultValue = "") String partOfSpeech,
@@ -74,18 +116,26 @@ public class HomeController {
                           Model model, RedirectAttributes redirect) {
         List<String> problems = words.validate(term, partOfSpeech, meaning, hungarian, example);
         if (!problems.isEmpty()) {
-            model.addAttribute("partsOfSpeech", WordService.PARTS_OF_SPEECH);
-            model.addAttribute("problems", problems);
-            model.addAttribute("term", term);
-            model.addAttribute("partOfSpeech", partOfSpeech);
-            model.addAttribute("meaning", meaning);
-            model.addAttribute("hungarian", hungarian);
-            model.addAttribute("example", example);
-            return "add-word";
+            return showAddForm(model, true, problems, null, term, partOfSpeech, meaning, hungarian, example);
         }
         Word added = words.add(term, partOfSpeech, meaning, hungarian, example);
         redirect.addFlashAttribute("message", "\"" + added.getTerm() + "\" was added to your cards.");
         return "redirect:/learn";
+    }
+
+    private String showAddForm(Model model, boolean manual, List<String> problems, String note,
+                               String term, String partOfSpeech, String meaning, String hungarian, String example) {
+        model.addAttribute("manual", manual);
+        model.addAttribute("aiReady", ai.isConfigured());
+        model.addAttribute("partsOfSpeech", WordService.PARTS_OF_SPEECH);
+        model.addAttribute("problems", problems);
+        model.addAttribute("note", note);
+        model.addAttribute("term", term);
+        model.addAttribute("partOfSpeech", partOfSpeech);
+        model.addAttribute("meaning", meaning);
+        model.addAttribute("hungarian", hungarian);
+        model.addAttribute("example", example);
+        return "add-word";
     }
 
     @PostMapping("/learn/delete/{id}")

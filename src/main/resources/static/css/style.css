@@ -221,3 +221,4 @@ details[open] summary { display: none; }
     font-size: 1rem; padding: 0.2rem 0.4rem; opacity: 0.6;
 }
 .icon-btn:hover { opacity: 1; border-color: var(--bad); background: var(--bad-bg); }
+.small { font-size: 0.85rem; }
