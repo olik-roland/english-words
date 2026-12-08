@@ -23,8 +23,9 @@ Then open http://localhost:8080. Run the tests with `mvn test`.
 ## How it works
 
 - `model/Word` is a plain class (id, term, part of speech, meaning, Hungarian meaning, example) with getters and setters.
-- `service/DefaultWords` holds the 10 starter words; edit that list to change them.
-- `service/WordService` holds the current word list: add, delete, clear and restore. Changes are kept in memory until restart.
+- `service/DefaultWords` holds the 10 starter words. They are put into the database the first time the app starts, and again by "Restore starter words".
+- `service/WordService` manages the word list (add, delete, clear, restore) and `service/WordRepository` saves it in PostgreSQL, so your words are still there after a restart.
+- `src/main/resources/db/migration` (Flyway) creates the `words` table; `db/migration/V2__Starter_words` adds the starter words once.
 - Each player's game state lives in a `@SessionScope` bean (`QuizGame`, `ScrambleGame`, `FillBlankGame`, `HangmanGame`),
   so every browser has its own game. `service/Progress` keeps the best score per game.
 - `game/RoundBasedGame` is the shared base for the three one-question-per-word games
@@ -42,3 +43,22 @@ Then open http://localhost:8080. Run the tests with `mvn test`.
 3. Optional: change the model with `GEMINI_MODEL` or `ai.gemini.model` (default `gemini-flash-latest`).
 
 Without a key the add page simply shows the manual form. The code is in `service/WordAiService`.
+
+## Database (PostgreSQL)
+
+The words are saved in PostgreSQL, in the `english_words` schema of the built-in `postgres` database.
+You don't have to create anything: Flyway makes the schema, the `words` table and the 10 starter words
+the first time the app starts.
+
+1. Make sure PostgreSQL is running on `localhost:5432`.
+2. Put the password of the `postgres` user in `application-local.properties` (git-ignored):
+
+   ```properties
+   spring.datasource.password=your-password
+   ```
+
+To use another server, user or port, set `spring.datasource.url` / `spring.datasource.username`
+there too (or the `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` environment variables).
+You can see the words in pgAdmin under *postgres → Schemas → english_words → Tables → words*.
+
+The tests don't need PostgreSQL: they use a fresh in-memory H2 database (`src/test/resources/config/application.properties`).

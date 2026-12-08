@@ -1,23 +1,54 @@
 package com.example.englishwords.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
  * One vocabulary card: the English word, its part of speech, its English meaning,
  * its Hungarian meaning and an example sentence that contains the word.
+ * Each card is one row of the {@code words} table in the database.
  */
+@Entity
+@Table(name = "words")
 public class Word {
 
-    private final int id;
+    /** Field lengths, the same as the columns in the database. */
+    public static final int MAX_TERM = 50;
+    public static final int MAX_TEXT = 500;
+
+    /** Given by the database when the word is saved; never reused after a delete. */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(nullable = false, unique = true, length = MAX_TERM)
     private String term;
+
+    @Column(name = "part_of_speech", nullable = false, length = 20)
     private String partOfSpeech;
+
+    @Column(nullable = false, length = MAX_TEXT)
     private String meaning;
+
+    @Column(nullable = false, length = MAX_TEXT)
     private String hungarian;
+
+    @Column(nullable = false, length = MAX_TEXT)
     private String example;
 
-    public Word(int id, String term, String partOfSpeech, String meaning, String hungarian, String example) {
-        this.id = id;
+    /** Needed by JPA. */
+    protected Word() {
+    }
+
+    /** A new word that is not saved yet (the database gives it an id). */
+    public Word(String term, String partOfSpeech, String meaning, String hungarian, String example) {
         this.term = term;
         this.partOfSpeech = partOfSpeech;
         this.meaning = meaning;
@@ -37,8 +68,9 @@ public class Word {
                 .replaceAll("_____");
     }
 
+    /** The id, or 0 for a word that is not saved yet. */
     public int getId() {
-        return id;
+        return id == null ? 0 : id;
     }
 
     public String getTerm() {
@@ -82,15 +114,18 @@ public class Word {
         this.example = example;
     }
 
-    /** Two words are the same card when they have the same id. */
+    /** Two saved words are the same card when they have the same id. */
     @Override
     public boolean equals(Object o) {
-        return o instanceof Word other && id == other.id;
+        if (this == o) {
+            return true;
+        }
+        return o instanceof Word other && id != null && id.equals(other.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hashCode(id);
     }
 
     @Override

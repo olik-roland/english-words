@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Adding and deleting words changes the shared word list, so the Spring context is thrown away after each test. */
+/** Adding and deleting words changes the database, so each test gets a fresh Spring context (and a fresh in-memory database). */
 @SpringBootTest
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
@@ -29,9 +29,11 @@ class AddWordTest {
     @Autowired
     MockMvc mvc;
 
+    @Autowired
+    WordService words;
+
     @Test
     void validWordIsAddedAndUsableByTheGames() {
-        WordService words = new WordService();
         Word added = words.add(" cheerful ", "adjective", "Happy and positive.", "vidám",
                 "She gave us a cheerful smile.");
 
@@ -44,7 +46,6 @@ class AddWordTest {
 
     @Test
     void invalidWordsAreRejected() {
-        WordService words = new WordService();
         assertThat(words.validate("", "", "", "", "")).hasSize(5);
         assertThat(words.validate("ice cream", "noun", "A cold dessert.", "fagylalt", "I like ice cream."))
                 .anyMatch(p -> p.contains("letters A to Z"));
@@ -62,7 +63,6 @@ class AddWordTest {
 
     @Test
     void deleteClearAndRestore() {
-        WordService words = new WordService();
         assertThat(words.delete(3)).map(Word::getTerm).contains("Brave");
         assertThat(words.delete(3)).isEmpty();
         assertThat(words.count()).isEqualTo(9);
@@ -73,7 +73,7 @@ class AddWordTest {
         words.restoreDefaults();
         assertThat(words.count()).isEqualTo(10);
         Word added = words.add("Cheerful", "adjective", "Happy.", "vidám", "A cheerful day.");
-        assertThat(added.getId()).isEqualTo(11);
+        assertThat(added.getId()).as("ids are never reused").isGreaterThan(20);
     }
 
     @Test
