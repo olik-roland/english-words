@@ -39,8 +39,10 @@ export function useGame(path) {
   const game = ref(null)
   const error = ref(null)
   const busy = ref(false)
+  /** After an answer: the server's reply, waiting until the learner presses "Next". */
+  const result = ref(null)
 
-  async function call(send) {
+  async function call(send, hold = false) {
     if (busy.value) {
       return null
     }
@@ -48,8 +50,13 @@ export function useGame(path) {
     error.value = null
     try {
       const response = await send()
-      game.value = response.game
-      setPractice(response.practice)
+      if (hold) {
+        result.value = response
+      } else {
+        result.value = null
+        game.value = response.game
+        setPractice(response.practice)
+      }
       return response
     } catch (e) {
       if (e.status === 409 && e.body?.goTo) {
@@ -64,11 +71,25 @@ export function useGame(path) {
     }
   }
 
+  /** Shows the next task (or the game-over screen) that the last answer led to. */
+  function next() {
+    const response = result.value
+    if (response) {
+      result.value = null
+      game.value = response.game
+      setPractice(response.practice)
+    }
+  }
+
   return {
     game,
     error,
     busy,
+    result,
+    next,
     load: () => call(() => api.get(path)),
-    post: (action, body) => call(() => api.post(path + action, body))
+    post: (action, body) => call(() => api.post(path + action, body)),
+    /** Sends an answer; its result stays on screen until next() is called. */
+    answer: body => call(() => api.post(path + '/answer', body), true)
   }
 }

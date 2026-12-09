@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { takeFlash, useGame } from '../store.js'
 import PathSteps from '../components/PathSteps.vue'
 import GameFinished from '../components/GameFinished.vue'
+import ResultPopup from '../components/ResultPopup.vue'
 
 const { game, error, load, post } = useGame('/games/hangman')
 const message = ref(takeFlash())
@@ -15,7 +16,8 @@ const restart = () => post('/restart')
 function onKey(e) {
   const g = game.value
   if (!g || g.finished || e.ctrlKey || e.metaKey || e.altKey) return
-  if (g.roundOver && e.key === 'Enter') {
+  // Enter on the pop-up's focused "Next" button is handled by the button itself.
+  if (g.roundOver && e.key === 'Enter' && e.target.tagName !== 'BUTTON') {
     next()
   } else if (!g.roundOver && /^[a-z]$/i.test(e.key)) {
     const letter = e.key.toUpperCase()
@@ -61,22 +63,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <span v-for="(l, i) in game.masked" :key="i" :class="['tile', { empty: l === '_' }]">{{ l }}</span>
           </div>
 
-          <div v-if="game.won" class="feedback good">✔ Well done! You found "<strong>{{ game.answer }}</strong>".</div>
-          <div v-if="game.lost" class="feedback bad">✘ Out of lives. The word was "<strong>{{ game.answer }}</strong>".</div>
-
-          <div v-if="!game.roundOver" class="keyboard">
-            <button v-for="k in game.keyboard" :key="k.letter" type="button" :disabled="k.used"
+          <div class="keyboard">
+            <button v-for="k in game.keyboard" :key="k.letter" type="button" :disabled="k.used || game.roundOver"
                     :class="['key', { hit: k.used && k.hit, miss: k.used && !k.hit }]" @click="guess(k.letter)">
               {{ k.letter }}
             </button>
           </div>
-
-          <div v-else class="center">
-            <button type="button" class="btn primary" @click="next">
-              {{ game.roundNumber === game.total ? 'See results' : 'Next word →' }}
-            </button>
-          </div>
         </section>
+
+        <ResultPopup v-if="game.roundOver" :correct="game.won" :last="game.roundNumber === game.total" @next="next">
+          <template v-if="game.won">Well done! You found "<strong>{{ game.answer }}</strong>".</template>
+          <template v-else>Out of lives. The word was "<strong>{{ game.answer }}</strong>".</template>
+        </ResultPopup>
       </template>
     </template>
   </main>

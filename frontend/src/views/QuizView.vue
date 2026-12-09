@@ -3,13 +3,19 @@ import { onMounted, ref } from 'vue'
 import { takeFlash, useGame } from '../store.js'
 import PathSteps from '../components/PathSteps.vue'
 import RoundProgress from '../components/RoundProgress.vue'
-import FeedbackBox from '../components/FeedbackBox.vue'
+import ResultPopup from '../components/ResultPopup.vue'
 import GameFinished from '../components/GameFinished.vue'
 
-const { game, error, busy, load, post } = useGame('/games/quiz')
+const { game, error, busy, result, next, load, post, answer } = useGame('/games/quiz')
 const message = ref(takeFlash())
+/** The option the learner clicked, highlighted while the result is shown. */
+const picked = ref(null)
 
-const answer = id => post('/answer', { answer: String(id) })
+function choose(id) {
+  picked.value = id
+  answer({ answer: String(id) })
+}
+
 const restart = () => post('/restart')
 
 onMounted(load)
@@ -22,8 +28,6 @@ onMounted(load)
     <div v-if="error" class="feedback bad">{{ error }}</div>
 
     <template v-if="game">
-      <FeedbackBox :feedback="game.feedback" />
-
       <GameFinished v-if="game.finished" :score="game.score" :total="game.total" :best="game.best"
                     @restart="restart" />
 
@@ -36,13 +40,17 @@ onMounted(load)
           <span class="pos">{{ game.question.partOfSpeech }}</span>
 
           <div class="option-list">
-            <button v-for="(o, i) in game.question.options" :key="o.id" type="button" class="option"
-                    :disabled="busy" @click="answer(o.id)">
+            <button v-for="(o, i) in game.question.options" :key="o.id" type="button"
+                    :class="['option', { picked: result && picked === o.id }]"
+                    :disabled="busy || !!result" @click="choose(o.id)">
               <span class="option-letter">{{ 'ABCD'[i] }}</span>
               <span>{{ o.meaning }}</span>
             </button>
           </div>
         </section>
+
+        <ResultPopup v-if="result" :correct="result.game.feedback?.correct" :last="result.game.finished"
+                     @next="next">{{ result.game.feedback?.message }}</ResultPopup>
       </template>
     </template>
   </main>
