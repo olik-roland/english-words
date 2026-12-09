@@ -19,8 +19,4 @@ onMounted(() => loadPractice().catch(() => {}))
   </header>
 
   <RouterView />
-
-  <footer class="site-footer">
-    WordWise · 5 games · Built with Spring Boot &amp; Vue
-  </footer>
 </template>

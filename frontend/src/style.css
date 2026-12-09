@@ -47,7 +47,6 @@ a { color: var(--primary); }
 }
 .site-header nav a:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
 
-.site-footer { margin-top: auto; text-align: center; color: var(--muted); padding: 1.5rem; font-size: 0.9rem; }
 
 /* ---------- Layout ---------- */
 .container { width: 100%; max-width: 1000px; margin: 0 auto; padding: 1.5rem; }
