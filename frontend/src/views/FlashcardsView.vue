@@ -65,7 +65,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <Transition name="fade">
           <div v-if="revealed">
             <p class="meaning">{{ word.meaning }}</p>
-            <p class="hungarian">🇭🇺 {{ word.hungarian }}</p>
+            <p class="hungarian">hu: {{ word.hungarian }}</p>
             <p class="example">“{{ word.example }}”</p>
           </div>
         </Transition>

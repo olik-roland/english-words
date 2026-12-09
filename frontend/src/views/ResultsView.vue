@@ -52,7 +52,7 @@ onMounted(async () => {
           <strong class="match-word">{{ w.term }}</strong>
           <div>
             <div>{{ w.meaning }}</div>
-            <div class="hungarian">🇭🇺 {{ w.hungarian }}</div>
+            <div class="hungarian">hu: {{ w.hungarian }}</div>
           </div>
         </div>
       </div>

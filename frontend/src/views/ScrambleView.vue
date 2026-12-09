@@ -47,7 +47,7 @@ onMounted(async () => {
           <div class="tiles">
             <span v-for="(l, i) in game.question.letters" :key="game.roundNumber + '-' + i" class="tile">{{ l }}</span>
           </div>
-          <p class="hint"><strong>Hint:</strong> ({{ game.question.partOfSpeech }}) 🇭🇺 {{ game.question.hungarian }}</p>
+          <p class="hint"><strong>Hint:</strong> ({{ game.question.partOfSpeech }}) <span class="hungarian">hu: {{ game.question.hungarian }}</span></p>
 
           <form class="answer-form" @submit.prevent="send">
             <input ref="input" v-model="typed" type="text" placeholder="Type the word" autocomplete="off"

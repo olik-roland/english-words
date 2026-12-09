@@ -209,7 +209,7 @@ a { color: var(--primary); }
 .feedback ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }
 
 /* Hungarian meaning, delete and clear buttons */
-.hungarian { color: #0f766e; font-weight: 500; margin: 0.25rem 0; }
+.hungarian { color: #2563eb; font-weight: 500; margin: 0.25rem 0; }
 .btn.danger { color: var(--bad); border-color: var(--bad-bg); }
 .btn.danger:hover { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
 .delete-form { margin: 0 0 0 auto; }

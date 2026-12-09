@@ -79,7 +79,7 @@ onMounted(async () => {
             <span class="pick-card">
               <strong>{{ w.term }}</strong>
               <span class="pos">{{ w.partOfSpeech }}</span>
-              <span class="hungarian">🇭🇺 {{ w.hungarian }}</span>
+              <span class="hungarian">hu: {{ w.hungarian }}</span>
             </span>
           </label>
         </div>

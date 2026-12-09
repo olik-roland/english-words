@@ -94,7 +94,7 @@ onMounted(() => load().catch(e => (error.value = e.message)))
                   @click="remove(w)">🗑️</button>
         </div>
         <p class="meaning">{{ w.meaning }}</p>
-        <p class="hungarian">🇭🇺 {{ w.hungarian }}</p>
+        <p class="hungarian">hu: {{ w.hungarian }}</p>
         <p class="example">“{{ w.example }}”</p>
       </article>
     </TransitionGroup>
