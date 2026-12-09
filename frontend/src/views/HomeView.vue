@@ -49,7 +49,5 @@ onMounted(() => loadPractice().catch(() => {}))
         </div>
       </template>
     </div>
-
-    <p v-if="practice.active" class="muted center">Games finished: {{ practice.gamesDone }} of 5</p>
   </main>
 </template>
