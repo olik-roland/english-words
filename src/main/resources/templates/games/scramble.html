@@ -22,7 +22,7 @@
                 <span class="tile" th:each="l : ${game.letters}" th:text="${l}">A</span>
             </div>
             <p class="hint"><strong>Hint:</strong>
-                <span th:text="'(' + ${game.currentWord.partOfSpeech} + ') ' + ${game.currentWord.meaning}">meaning</span>
+                <span th:text="'(' + ${game.currentWord.partOfSpeech} + ') 🇭🇺 ' + ${game.currentWord.hungarian}">magyar</span>
             </p>
 
             <form method="post" th:action="@{/games/scramble/answer}" class="answer-form">

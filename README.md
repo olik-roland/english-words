@@ -17,8 +17,8 @@ Then open http://localhost:8080. Run the tests with `mvn test`.
 | `/practice` | Choose exactly 10 words from the database (or 10 random ones). Then the five games are played in order with only those words |
 | `/practice/results` | After all five games: the score of each game, the total out of 50 and your 10 words. Play again or choose new words |
 | `/games/quiz` | 1. Meaning Quiz: choose the right meaning from four options |
-| `/games/scramble` | 2. Word Scramble: unscramble the letters, with the meaning as a hint |
-| `/games/matching` | 3. Match Up: match the ten chosen words to their meanings with drop-downs |
+| `/games/scramble` | 2. Word Scramble: unscramble the letters, with the Hungarian meaning as a hint |
+| `/games/matching` | 3. Match Up: match the ten chosen words to their Hungarian meanings with drop-downs |
 | `/games/hangman` | 4. Hangman: guess the word letter by letter, six lives |
 | `/games/fillblank` | 5. Fill in the Blank: type the missing word in an example sentence |
 
