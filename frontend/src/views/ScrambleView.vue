@@ -11,7 +11,7 @@ const message = ref(takeFlash())
 const typed = ref('')
 const input = ref(null)
 
-const send = skip => answer({ answer: typed.value, skip })
+const send = () => answer({ answer: typed.value })
 
 /** Goes on to the next task with an empty answer box. */
 async function goNext() {
@@ -49,11 +49,10 @@ onMounted(async () => {
           </div>
           <p class="hint"><strong>Hint:</strong> ({{ game.question.partOfSpeech }}) 🇭🇺 {{ game.question.hungarian }}</p>
 
-          <form class="answer-form" @submit.prevent="send(false)">
+          <form class="answer-form" @submit.prevent="send">
             <input ref="input" v-model="typed" type="text" placeholder="Type the word" autocomplete="off"
                    required maxlength="30" aria-label="Your answer" :disabled="!!result">
             <button type="submit" class="btn primary" :disabled="busy || !!result">Check</button>
-            <button type="button" class="btn" :disabled="busy || !!result" @click="send(true)">Skip</button>
           </form>
         </section>
 
