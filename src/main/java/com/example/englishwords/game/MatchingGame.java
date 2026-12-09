@@ -10,7 +10,7 @@ import java.util.Optional;
 
 /**
  * Game 3: match the chosen words to their meanings at once using drop-down lists.
- * It keeps no state: the form posts every pair and this service marks them.
+ * It keeps no state: the frontend sends every pair and this service marks them.
  */
 @Service
 public class MatchingGame {
@@ -43,24 +43,16 @@ public class MatchingGame {
     /**
      * Marks the learner's choices.
      *
-     * @param choices request parameters; "m{wordId}" holds the id of the word whose meaning was picked
+     * @param choices word id → id of the word whose Hungarian meaning was picked (missing = no answer)
      */
-    public Result check(Map<String, String> choices) {
+    public Result check(Map<Integer, Integer> choices) {
         List<Row> rows = practice.getWords().stream().map(word -> {
-            Word chosen = parseId(choices.get("m" + word.getId()))
+            Word chosen = Optional.ofNullable(choices.get(word.getId()))
                     .flatMap(practice::findById)
                     .orElse(null);
             return new Row(word, chosen, chosen != null && chosen.getId() == word.getId());
         }).toList();
         int score = (int) rows.stream().filter(Row::correct).count();
         return new Result(rows, score, rows.size());
-    }
-
-    private static Optional<Integer> parseId(String value) {
-        try {
-            return value == null ? Optional.empty() : Optional.of(Integer.parseInt(value));
-        } catch (NumberFormatException e) {
-            return Optional.empty();
-        }
     }
 }

@@ -2,3 +2,7 @@
 /target/
 # Local secrets (Gemini API key)
 application-local.properties
+# Vue frontend: downloaded Node.js, npm packages and the built app (made by "mvn compile")
+/frontend/node/
+/frontend/node_modules/
+/src/main/resources/static/

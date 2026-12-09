@@ -104,12 +104,12 @@ class GameLogicTest {
     @Test
     void matchingMarksEachPair() {
         MatchingGame game = new MatchingGame(practice);
-        Map<String, String> choices = new HashMap<>();
+        Map<Integer, Integer> choices = new HashMap<>();
         for (Word w : words.all()) {
-            choices.put("m" + w.getId(), String.valueOf(w.getId()));
+            choices.put(w.getId(), w.getId());
         }
-        choices.put("m1", "2");
-        choices.remove("m3");
+        choices.put(1, 2);
+        choices.remove(3);
         MatchingGame.Result result = game.check(choices);
         assertThat(result.score()).isEqualTo(8);
         assertThat(result.total()).isEqualTo(10);
