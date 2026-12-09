@@ -24,19 +24,28 @@ async function change(send) {
   }
 }
 
+/** Which question the pop-up asks: 'clear', 'restore', 'delete' or null (no pop-up). */
+const asking = ref(null)
+/** The word the 🗑️ button was pressed on, while the pop-up asks about it. */
+const toDelete = ref(null)
+
 function remove(word) {
-  if (confirm(`Delete "${word.term}"? / Törlöd ezt a szót?`)) {
-    change(() => api.del(`/words/${word.id}`))
-  }
+  toDelete.value = word
+  asking.value = 'delete'
 }
 
-/** Which question the pop-up asks: 'clear', 'restore' or null (no pop-up). */
-const asking = ref(null)
+function cancel() {
+  asking.value = null
+  toDelete.value = null
+}
 
 function confirmed() {
   const action = asking.value
-  asking.value = null
-  if (action === 'clear') {
+  const word = toDelete.value
+  cancel()
+  if (action === 'delete') {
+    change(() => api.del(`/words/${word.id}`))
+  } else if (action === 'clear') {
     change(() => api.del('/words'))
   } else if (action === 'restore') {
     change(() => api.post('/words/restore'))
@@ -61,10 +70,13 @@ onMounted(() => load().catch(e => (error.value = e.message)))
       <button type="button" class="btn" @click="asking = 'restore'">↺ Restore starter words</button>
     </div>
 
-    <ConfirmPopup v-if="asking === 'clear'" @yes="confirmed" @no="asking = null">
+    <ConfirmPopup v-if="asking === 'delete'" @yes="confirmed" @no="cancel">
+      Do you really want to delete the word "<strong>{{ toDelete?.term }}</strong>"? This cannot be undone.
+    </ConfirmPopup>
+    <ConfirmPopup v-if="asking === 'clear'" @yes="confirmed" @no="cancel">
       Do you really want to delete all {{ words?.length }} words? This cannot be undone.
     </ConfirmPopup>
-    <ConfirmPopup v-if="asking === 'restore'" @yes="confirmed" @no="asking = null">
+    <ConfirmPopup v-if="asking === 'restore'" @yes="confirmed" @no="cancel">
       Your word list will be replaced with the 10 starter words. Words you added yourself will be deleted.
     </ConfirmPopup>
 
