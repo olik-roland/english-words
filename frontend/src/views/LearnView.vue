@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { api } from '../api.js'
 import { takeFlash, loadPractice } from '../store.js'
+import ConfirmPopup from '../components/ConfirmPopup.vue'
 
 const words = ref(null)
 const message = ref(takeFlash())
@@ -29,14 +30,15 @@ function remove(word) {
   }
 }
 
-function clearAll() {
-  if (confirm('Delete ALL words? / Biztosan törlöd az összes szót?')) {
-    change(() => api.del('/words'))
-  }
-}
+/** Which question the pop-up asks: 'clear', 'restore' or null (no pop-up). */
+const asking = ref(null)
 
-function restore() {
-  if (confirm('Replace the list with the 10 starter words? / Visszaállítod a kezdő szavakat?')) {
+function confirmed() {
+  const action = asking.value
+  asking.value = null
+  if (action === 'clear') {
+    change(() => api.del('/words'))
+  } else if (action === 'restore') {
     change(() => api.post('/words/restore'))
   }
 }
@@ -55,9 +57,16 @@ onMounted(() => load().catch(e => (error.value = e.message)))
 
     <div class="actions">
       <RouterLink class="btn primary" to="/learn/add">➕ Add a word</RouterLink>
-      <button v-if="words?.length" type="button" class="btn danger" @click="clearAll">🗑️ Clear all words</button>
-      <button type="button" class="btn" @click="restore">↺ Restore starter words</button>
+      <button v-if="words?.length" type="button" class="btn danger" @click="asking = 'clear'">🗑️ Clear all words</button>
+      <button type="button" class="btn" @click="asking = 'restore'">↺ Restore starter words</button>
     </div>
+
+    <ConfirmPopup v-if="asking === 'clear'" @yes="confirmed" @no="asking = null">
+      Do you really want to delete all {{ words?.length }} words? This cannot be undone.
+    </ConfirmPopup>
+    <ConfirmPopup v-if="asking === 'restore'" @yes="confirmed" @no="asking = null">
+      Your word list will be replaced with the 10 starter words. Words you added yourself will be deleted.
+    </ConfirmPopup>
 
     <div v-if="words && !words.length" class="card center">
       <p>There are no words yet. Add your first word to start learning.</p>
