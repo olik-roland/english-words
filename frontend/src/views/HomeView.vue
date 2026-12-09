@@ -10,7 +10,7 @@ onMounted(() => loadPractice().catch(() => {}))
   <main class="container" v-if="practice">
     <section class="hero">
       <h1>Learn English words by playing</h1>
-      <p>Choose <strong>10 words</strong> from your word list (<strong>{{ practice.wordCount }}</strong> words),
+      <p>Choose <strong>10 words</strong> from your word list,
         then play all five games with them, one after another.</p>
       <div class="actions">
         <RouterLink v-if="!practice.active" class="btn primary" to="/practice">🎯 Choose 10 words</RouterLink>
@@ -28,7 +28,7 @@ onMounted(() => loadPractice().catch(() => {}))
       </p>
     </section>
 
-    <h2>The five games, in order</h2>
+    <h2>The five games</h2>
     <div class="game-grid">
       <template v-for="s in practice.steps" :key="s.game.key">
         <RouterLink v-if="s.status !== 'LOCKED'" :to="gameUrl(s.game)"

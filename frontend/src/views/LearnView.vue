@@ -46,7 +46,7 @@ onMounted(() => load().catch(e => (error.value = e.message)))
 
 <template>
   <main class="container">
-    <h1>📖 The {{ words ? words.length : '' }} words</h1>
+    <h1>📖 The words</h1>
     <p class="muted">Read each word, its meaning in English and Hungarian, and the example sentence.
       When you are ready, try the flashcards or a game.</p>
 
