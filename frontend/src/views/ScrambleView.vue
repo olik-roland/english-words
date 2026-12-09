@@ -57,8 +57,8 @@ onMounted(async () => {
           </form>
         </section>
 
-        <ResultPopup v-if="result" :correct="result.game.feedback?.correct" :last="result.game.finished"
-                     @next="goNext">{{ result.game.feedback?.message }}</ResultPopup>
+        <ResultPopup v-if="result?.game.feedback" :result="result.game.feedback" :last="result.game.finished"
+                     @next="goNext" />
       </template>
     </template>
   </main>

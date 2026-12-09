@@ -6,6 +6,7 @@ import com.example.englishwords.game.MatchingGame;
 import com.example.englishwords.game.QuizGame;
 import com.example.englishwords.game.RoundBasedGame;
 import com.example.englishwords.game.ScrambleGame;
+import com.example.englishwords.model.Feedback;
 import com.example.englishwords.model.Word;
 import com.example.englishwords.service.PracticeSession;
 import com.example.englishwords.service.Progress;
@@ -134,7 +135,7 @@ public class GameApiController {
                 !hangman.isFinished() && hangman.isWon(), !hangman.isFinished() && hangman.isLost(), over,
                 word == null ? null : word.getPartOfSpeech(),
                 word == null ? null : word.getMeaning(),
-                over ? word.getTerm() : null,
+                over ? Feedback.of(hangman.isWon(), word) : null,
                 best(HangmanGame.KEY));
     }
 

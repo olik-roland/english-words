@@ -71,10 +71,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           </div>
         </section>
 
-        <ResultPopup v-if="game.roundOver" :correct="game.won" :last="game.roundNumber === game.total" @next="next">
-          <template v-if="game.won">Well done! You found "<strong>{{ game.answer }}</strong>".</template>
-          <template v-else>Out of lives. The word was "<strong>{{ game.answer }}</strong>".</template>
-        </ResultPopup>
+        <ResultPopup v-if="game.roundOver && game.result" :result="game.result" :last="game.roundNumber === game.total"
+                     @next="next" />
       </template>
     </template>
   </main>

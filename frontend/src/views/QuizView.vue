@@ -49,8 +49,8 @@ onMounted(load)
           </div>
         </section>
 
-        <ResultPopup v-if="result" :correct="result.game.feedback?.correct" :last="result.game.finished"
-                     @next="next">{{ result.game.feedback?.message }}</ResultPopup>
+        <ResultPopup v-if="result?.game.feedback" :result="result.game.feedback" :last="result.game.finished"
+                     @next="next" />
       </template>
     </template>
   </main>

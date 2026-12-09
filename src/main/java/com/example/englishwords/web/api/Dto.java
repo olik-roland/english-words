@@ -120,7 +120,7 @@ public final class Dto {
     /** {@code answer} is only filled in once the round is won or lost. */
     public record HangmanView(boolean finished, int roundNumber, int total, int answered, int wins, int livesLeft,
                               String drawing, List<String> masked, List<HangmanKey> keyboard, boolean won,
-                              boolean lost, boolean roundOver, String partOfSpeech, String hint, String answer,
+                              boolean lost, boolean roundOver, String partOfSpeech, String hint, Feedback result,
                               ScoreView best) {
     }
 

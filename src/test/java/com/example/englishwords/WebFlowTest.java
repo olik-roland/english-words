@@ -137,7 +137,7 @@ class WebFlowTest {
 
         // 4. Hangman: guessing every letter wins or loses each word; the word is only shown once the round is over
         mvc.perform(get("/api/games/hangman").session(session))
-                .andExpect(jsonPath("$.game.answer").value(nullValue()))
+                .andExpect(jsonPath("$.game.result").value(nullValue()))
                 .andExpect(jsonPath("$.game.keyboard", hasSize(26)));
         for (int word = 0; word < 10; word++) {
             for (char c = 'A'; c <= 'Z'; c++) {
@@ -146,7 +146,7 @@ class WebFlowTest {
             if (word == 0) {
                 mvc.perform(get("/api/games/hangman").session(session))
                         .andExpect(jsonPath("$.game.roundOver").value(true))
-                        .andExpect(jsonPath("$.game.answer").isString());
+                        .andExpect(jsonPath("$.game.result.term").isString());
             }
             mvc.perform(post("/api/games/hangman/next").session(session));
         }
