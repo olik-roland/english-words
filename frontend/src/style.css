@@ -319,3 +319,5 @@ a { color: var(--primary); }
 .btn.yes:hover { background: #166534; border-color: #166534; color: #fff; }
 .btn.no { background: var(--bad); border-color: var(--bad); }
 .btn.no:hover { background: #991b1b; border-color: #991b1b; color: #fff; }
+
+.added-message { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }

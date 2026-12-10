@@ -36,7 +36,7 @@ function showQuick() {
   nextTick(() => termInput.value?.focus())
 }
 
-/** Sends the word; on success goes to the word list, otherwise shows what the server says needs fixing. */
+/** Sends the word; on success shows the new word's flashcard, otherwise shows what the server says needs fixing. */
 async function send(url, body) {
   busy.value = true
   problems.value = []
@@ -44,7 +44,8 @@ async function send(url, body) {
   try {
     const result = await api.post(url, body)
     flash(result.message)
-    router.push('/learn')
+    // Show the new word's flashcard with its meanings already revealed
+    router.push({ path: '/learn/flashcards', query: { word: result.word.id } })
   } catch (e) {
     if (e.status === 422 && e.body) {
       problems.value = e.body.problems
